@@ -1,0 +1,50 @@
+# DJ-style model/optimizer/objective, trained from scratch on the native grid.
+# Mandatory 32-frame GPU profile before submitting the long run.
+variables_config: src/ae/config1.yaml
+seed: 42
+frames: 32
+native_shape: [721, 1440]
+cross_year_windows: true
+expected_train_frames: 58440
+expected_train_windows: 58409
+memory:
+  conv_tile_rows: 32
+  checkpoint_stages: true
+  virtual_input_padding: true
+  stream_upsample: true
+model:
+  hid_channels: [96, 192, 384, 768]
+  hid_blocks: [3, 3, 3, 3]
+  z_channels: 128
+  downsample_strides: [[1, 2, 2], [2, 2, 2], [2, 1, 1]]
+  decoder_extra_blocks: 1
+  gradient_checkpointing: true
+  dropout: 0.05
+  saturation: softclip2
+  saturation_scale: 10.0
+  cond_variables: [land_sea_mask, geopotential_at_surface]
+  cond_normalize: true
+  cond_kernel: 3
+  cond_zero_init: true
+  cond_interp_mode: area
+training:
+  epoch_mode: full
+  epochs: 200
+  accumulation: 4
+  val_windows: 40
+  learning_rate: 0.0005
+  betas: [0.9, 0.95]
+  eta_min: 0.00000001
+  objective: dj
+  spatial_weight: 0.05
+  temporal_weight: 0.05
+  laplacian_weight: 0.05
+  loss_channel_chunk: 4
+  latent_noise_std: 0.02
+  grad_clip_norm: 5.0
+  checkpoint_seconds: 600
+  archive_every_epochs: 5
+  log_every_steps: 20
+  validate_every_steps: 500
+  early_stopping_patience: 10
+  early_stopping_min_delta: 0.0001

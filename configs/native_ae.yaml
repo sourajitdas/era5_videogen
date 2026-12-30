@@ -1,0 +1,24 @@
+# First single-GPU native-resolution pilot; expand capacity/window after profiling.
+variables_config: src/ae/config1.yaml
+seed: 42
+frames: 4
+native_shape: [721, 1440]
+model:
+  hid_channels: [16, 32, 64, 128]
+  hid_blocks: [1, 1, 1, 1]
+  z_channels: 32
+  downsample_strides: [[1, 2, 2], [2, 2, 2], [1, 2, 2]]
+  decoder_extra_blocks: 1
+  gradient_checkpointing: true
+  dropout: 0.0
+  saturation: softclip2
+  saturation_scale: 10.0
+training:
+  epochs: 20
+  steps_per_epoch: 128
+  accumulation: 1
+  val_windows: 4
+  learning_rate: 0.0001
+  spatial_weight: 0.05
+  temporal_weight: 0.05
+  checkpoint_every: 25
